@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseTime,formatTime,rectFromPoints,SongClock,preset} from '../song.mjs';
+test('time parsing',()=>{assert.equal(parseTime('1:31'),91);assert.equal(parseTime('3:44'),224);assert.equal(parseTime('1:99'),null);assert.equal(parseTime('junk 1:31'),null);assert.equal(formatTime(224),'3:44');});
+test('normalized reverse drag',()=>assert.deepEqual(rectFromPoints({x:.75,y:1.2},{x:.25,y:.5}),{x:.25,y:.5,w:.5,h:.5}));
+test('preset fits capture',()=>{for(const r of Object.values(preset)){assert.ok(r.x+r.w<=1);assert.ok(r.y+r.h<=1);}});
+test('clock uses capture timestamp, rejects invalid position',()=>{const c=new SongClock();assert.equal(c.sample(91,224,10).origin,-81.5);assert.equal(c.sample(92,224,11).type,'track');assert.equal(c.position(12),93.5);assert.equal(c.sample(225,224,12),null);});
+test('seek requires corroboration',()=>{const c=new SongClock();c.sample(5,224,10);c.sample(6,224,11);assert.equal(c.sample(80,224,12).type,'pending');assert.equal(c.sample(81,224,13).type,'seek');assert.equal(c.position(13),81.5);});
+test('pause holds displayed position',()=>{const c=new SongClock();c.sample(5,224,10);c.sample(6,224,11);c.sample(6,224,13);assert.equal(c.position(14),6);});
