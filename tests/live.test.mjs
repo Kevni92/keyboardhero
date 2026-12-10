@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Detector,eligible,predict,silenceState,parseChart,normalizeChart} from '../live.mjs';
+test('no history, no fabricated notes',()=>assert.deepEqual(predict([],3,null),[]));
+test('only observed repeating lane, stale evidence stops',()=>{const h=[0,1,2].map(time=>({lane:'snare',time,strength:1}));const n=predict(h,2.1,{bpm:120});assert.ok(n.length);assert.ok(n.every(x=>x.lane==='snare'));assert.equal(n[0].time,3);assert.deepEqual(predict(h,5,null),[]);});
+test('separate kick and hat impulses',()=>{for(const [lo,hi,lane] of [[2,6,'kick'],[220,450,'hat']]){const d=new Detector(),a=new Uint8Array(1024);for(let i=0;i<10;i++)d.process(a,48000,2048,i*.02,.1);const b=a.slice();b.fill(220,lo,hi);const n=d.process(b,48000,2048,.25,.1);assert.ok(n.some(x=>x.lane===lane),JSON.stringify(n));assert.ok(!n.some(x=>x.lane===(lane==='kick'?'hat':'kick')));}});
+test('difficulty and silence boundaries',()=>{assert.equal(eligible({lane:'hat',strength:.8},0),false);assert.equal(silenceState(2),'paused');assert.equal(silenceState(8),'ended');});
+test('chart tempo map',()=>{const raw='[Song]\n{\nResolution = 192\n}\n[SyncTrack]\n{\n0 = B 120000\n192 = B 60000\n}\n[ExpertDrums]\n{\n0 = N 0 0\n192 = N 1 0\n384 = N 2 0\n}';assert.deepEqual(parseChart(raw).map(n=>[n.time,n.lane]),[[0,'kick'],[.5,'snare'],[1.5,'hat']]);assert.throws(()=>normalizeChart([{time:-1,lane:'kick'}]));});

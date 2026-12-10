@@ -23,7 +23,7 @@ jobs:
           node-version: '22'
       - run: node --check app.mjs && node --test tests/*.test.mjs
       - uses: actions/configure-pages@v5
-      - run: mkdir site && cp index.html style.css app.mjs rhythm.mjs site/
+      - run: mkdir site && cp index.html style.css app.mjs rhythm.mjs live.mjs song.mjs site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
