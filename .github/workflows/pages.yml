@@ -23,7 +23,17 @@ jobs:
           node-version: '22'
       - run: node --check app.mjs && node --test tests/*.test.mjs
       - uses: actions/configure-pages@v5
-      - run: mkdir site && cp index.html style.css app.mjs rhythm.mjs live.mjs song.mjs site/
+      - name: Build site with self-hosted OCR assets
+        run: bash scripts/build-site.sh
+      - name: Browser OCR smoke test (no external requests)
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/kh-web
+          ln -s "$PWD/site" /tmp/kh-web/keyboardhero
+          python3 -m http.server 8123 --bind 127.0.0.1 --directory /tmp/kh-web > /tmp/kh-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8123/keyboardhero/ > /dev/null && break; sleep 1; done
+          timeout 120s node tests/ocr-browser.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

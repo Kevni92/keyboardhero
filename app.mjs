@@ -178,11 +178,11 @@ function applyClock(read,t){
 async function scan(force=true){
  if(ocrBusy||kind!=='capture')return;
  const token=generation,attempt=++ocrAttempt;ocrBusy=true;ocrLast=performance.now();const includeSong=force||performance.now()-lastTitleScan>5000;
- let timeout;
+ let timeout,lastPhase='Start';
  try{
   $('ocrStatus').textContent='OCR startet …';
-  const task=scanRegions($('preview'),regions,includeSong,now(),phase=>{if(token===generation&&attempt===ocrAttempt)$('ocrStatus').textContent=phase;});
-  const r=await Promise.race([task,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('OCR-Zeitüberschreitung · erneut versuchen')),25000);})]);
+  const task=scanRegions($('preview'),regions,includeSong,now(),phase=>{if(token===generation&&attempt===ocrAttempt){lastPhase=phase;$('ocrStatus').textContent=phase;}});
+  const r=await Promise.race([task,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('OCR-Zeitüberschreitung bei: '+lastPhase+' · Bitte erneut versuchen.')),90000);})]);
   if(token!==generation||attempt!==ocrAttempt)return;
   if(includeSong){lastTitleScan=performance.now();if(r.title&&r.artist&&r.song.confidence>=50){const key=songKey(r.title,r.artist);ocrCount=key===ocrCandidate?ocrCount+1:1;ocrCandidate=key;
    if(ocrCount>=2&&key!==confirmedKey){$('title').value=r.title;$('artist').value=r.artist;confirmSong();}

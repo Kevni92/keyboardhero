@@ -17,3 +17,6 @@ Live-Noten stammen aus bandabhängiger Transientenerkennung und Wiederholungsvor
 
 ## 0.3
 Visual calibration with saved normalized crop rectangles, Spotify screenshot-derived preset, local crop previews and separate time OCR. OCR samples use capture time, not completion time, to estimate playback position. Imported charts use the clock when available; gradual phase correction and confirmed large position jumps. Displayed seconds are coarse; exact drum timing requires a finer audio-based alignment. OCR remains opt-in and third-party model assets are fetched on demand.
+
+## 0.3.1 – OCR deployment fix
+Build via `bash scripts/build-site.sh` and serve `site/`. Pinned OCR JavaScript, WASM and English data are hosted with the site, without runtime CDN access. Progress/error reporting includes the initialization phase. The Pages workflow verifies actual browser OCR on a synthetic frame before publishing. No user screenshots are committed or sent to external services.
